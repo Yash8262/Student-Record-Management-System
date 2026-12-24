@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Record Management System</title>
+    <meta
+      name="description"
+      content="A complete Student Record Management System with full CRUD operations using Node.js, Express, and MongoDB."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ═══ NOTIFICATION TOAST ═══ -->
+    <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+    <!-- ═══ HEADER ═══ -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="header-brand">
+          <div class="header-logo">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="header-title">Student Record Management System</h1>
+            <p class="header-subtitle">Manage student records efficiently</p>
+          </div>
+        </div>
+        <div class="header-db-status">
+          <span class="db-indicator" id="dbIndicator"></span>
+          <span id="dbStatusText">Connecting…</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main">
+
+      <!-- ─── DASHBOARD CARDS ─── -->
+      <section class="cards" aria-label="Dashboard statistics">
+        <div class="card" id="cardTotal">
+          <div class="card-icon card-icon--blue">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-label">Total Students</span>
+            <span class="card-value" id="totalStudents">—</span>
+          </div>
+        </div>
+
+        <div class="card" id="cardDepts">
+          <div class="card-icon card-icon--purple">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-label">Departments</span>
+            <span class="card-value" id="totalDepts">—</span>
+          </div>
+        </div>
+
+        <div class="card" id="cardAvg">
+          <div class="card-icon card-icon--green">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-label">Average Marks</span>
+            <span class="card-value" id="avgMarks">—</span>
+          </div>
+        </div>
+
+        <div class="card" id="cardTop">
+          <div class="card-icon card-icon--orange">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <span class="card-label">Top Scorer</span>
+            <span class="card-value" id="topScorer" style="font-size:1rem">—</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── ADD / EDIT STUDENT FORM ─── -->
+      <section class="form-section" aria-labelledby="formHeading">
+        <div class="form-header">
+          <h2 id="formHeading" class="section-title">
+            <span id="formIcon">➕</span>
+            <span id="formTitle">Add New Student</span>
+          </h2>
+          <button class="btn btn-ghost" id="cancelEditBtn" style="display:none" aria-label="Cancel editing">
+            ✕ Cancel Edit
+          </button>
+        </div>
+
+        <form id="studentForm" novalidate>
+          <!-- Hidden MongoDB _id for edit mode -->
+          <input type="hidden" id="mongoId" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="studentId">Student ID <span class="required">*</span></label>
+              <input
+                type="text"
+                id="studentId"
+                name="studentId"
+                placeholder="e.g. STU001"
+                maxlength="20"
+                autocomplete="off"
+                required
+              />
+              <span class="field-hint">Unique identifier (letters and numbers)</span>
+            </div>
+
+            <div class="form-group">
+              <label for="fullName">Full Name <span class="required">*</span></label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                placeholder="e.g. Yash Rathore"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address <span class="required">*</span></label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="e.g. yash@college.edu"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number <span class="required">*</span></label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="10-digit number"
+                maxlength="10"
+                pattern="\d{10}"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="department">Department <span class="required">*</span></label>
+              <select id="department" name="department" required>
+                <option value="">— Select Department —</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Civil">Civil</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Chemical">Chemical</option>
+                <option value="Biotechnology">Biotechnology</option>
+                <option value="MBA">MBA</option>
+                <option value="MCA">MCA</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="year">Academic Year <span class="required">*</span></label>
+              <select id="year" name="year" required>
+                <option value="">— Select Year —</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="marks">Marks (0 – 100) <span class="required">*</span></label>
+              <input
+                type="number"
+                id="marks"
+                name="marks"
+                placeholder="e.g. 85"
+                min="0"
+                max="100"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span id="submitBtnIcon">➕</span>
+              <span id="submitBtnText">Add Student</span>
+            </button>
+            <button type="reset" class="btn btn-secondary" id="resetBtn">
+              🔄 Reset Form
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ─── STUDENT TABLE SECTION ─── -->
+      <section class="table-section" aria-labelledby="tableHeading">
+        <div class="table-header">
+          <h2 id="tableHeading" class="section-title">📋 Student Records</h2>
+
+          <div class="table-controls">
+            <div class="search-box">
+              <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search by name or Student ID…"
+                aria-label="Search students"
+              />
+              <button class="btn-clear-search" id="clearSearchBtn" aria-label="Clear search" style="display:none">✕</button>
+            </div>
+
+            <button class="btn btn-success" id="addSampleBtn">
+              📥 Load Sample Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading spinner -->
+        <div class="spinner-wrap" id="spinner">
+          <div class="spinner"></div>
+          <p>Loading students…</p>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap" id="tableWrap" style="display:none">
+          <table id="studentTable" aria-label="Student records">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Marks</th>
+                <th>Grade</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState" style="display:none">
+          <div class="empty-icon">🎓</div>
+          <h3>No Students Found</h3>
+          <p id="emptyMsg">No student records exist yet. Add one using the form above!</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ─── FOOTER ─── -->
+    <footer class="footer">
+      <p>Student Record Management System &copy; 2024 — Built with Node.js, Express &amp; MongoDB</p>
+    </footer>
+
+    <!-- ─── DELETE CONFIRMATION MODAL ─── -->
+    <div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" style="display:none">
+      <div class="modal">
+        <div class="modal-icon">🗑️</div>
+        <h3 id="deleteModalTitle">Confirm Delete</h3>
+        <p id="deleteModalMsg">Are you sure you want to delete this student? This action cannot be undone.</p>
+        <div class="modal-actions">
+          <button class="btn btn-danger" id="confirmDeleteBtn">Yes, Delete</button>
+          <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
